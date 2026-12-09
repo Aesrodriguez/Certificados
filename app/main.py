@@ -57,8 +57,9 @@ async def healthz():
 @app.get("/keepalive", include_in_schema=False)
 @limiter.limit("30/minute")
 async def keepalive(request: Request):
-    """Lo visita un monitor externo para que Supabase (plan gratis) no pause la base
-    de datos por inactividad. No expone datos: solo hace SELECT 1. /healthz no toca la BD."""
+    """Lo visita a diario el cron de Vercel (vercel.json) para que Supabase (plan gratis)
+    no pause la base de datos por inactividad. No expone datos: solo hace SELECT 1.
+    /healthz no toca la BD."""
     from sqlalchemy import text
 
     from app.db.session import engine
