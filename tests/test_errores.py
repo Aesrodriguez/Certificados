@@ -145,3 +145,23 @@ def test_429_limite_de_intentos(client):
     r = respuestas[-1]
     _es_pantalla(r, 429, "Demasiados intentos")
     assert r.headers["Retry-After"] == "60"
+
+
+@_prueba.get("/pooler-pausado")
+async def _pooler_pausado():
+    from sqlalchemy.exc import InternalError
+
+    raise InternalError("SELECT 1", {}, Exception("Tenant or user not found"))
+
+
+def test_supabase_pausado_es_503(client):
+    r = client.get("/__prueba_errores__/pooler-pausado", headers=HTML)
+    _es_pantalla(r, 503, "Servicio no disponible")
+
+
+def test_vercel_cron_visita_keepalive_a_diario():
+    import json
+    from pathlib import Path
+
+    cfg = json.loads((Path(__file__).resolve().parent.parent / "vercel.json").read_text())
+    assert {"path": "/keepalive", "schedule": "0 12 * * *"} in cfg["crons"]

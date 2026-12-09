@@ -13,7 +13,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from slowapi.errors import RateLimitExceeded
-from sqlalchemy.exc import InterfaceError, OperationalError
+from sqlalchemy.exc import InterfaceError, InternalError, OperationalError
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -195,4 +195,8 @@ def registrar_manejadores(app: FastAPI) -> None:
     app.add_exception_handler(Exception, _inesperado)
 
 
-ERRORES_DE_CONEXION = (OperationalError, InterfaceError, PoolTimeoutError, ConnectionError, TimeoutError)
+# InternalError: el pooler de Supabase responde así ("Tenant or user not found") cuando el
+# proyecto está pausado o no existe, antes de llegar a Postgres.
+ERRORES_DE_CONEXION = (
+    OperationalError, InterfaceError, InternalError, PoolTimeoutError, ConnectionError, TimeoutError,
+)
